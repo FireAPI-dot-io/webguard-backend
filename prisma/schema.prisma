@@ -1,0 +1,42 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+    id        String   @id @default(uuid()) @map("user_id")
+    email     String   @unique @map("user_email")
+    token     String?  @map("user_token") @db.Text
+    session   String?  @map("user_session") @db.Text
+    createdAt DateTime @default(now()) @map("created_at")
+    isActive  Boolean  @default(true) @map("is_active")
+    isDeleted Boolean  @default(false) @map("is_deleted")
+
+    tokens Token[]
+
+    @@map("users")
+}
+
+model Token {
+    id          String   @id @default(uuid()) @map("token_id")
+    domain      String?  @map("token_domain")
+    fireApiKey  String   @unique @map("token_fireapi_key")
+    title       String   @map("token_title")
+    description String?  @map("token_desc")
+    status      String   @default("Active") @map("token_status")
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+    isDeleted   Boolean  @default(false) @map("is_deleted")
+
+    userId String @map("user_id")
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@map("tokens")
+}
